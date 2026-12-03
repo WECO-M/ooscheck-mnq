@@ -14,7 +14,9 @@ window.OOS_CONFIG = {
     storageBucket: "ooscheck-mnq.firebasestorage.app",
     messagingSenderId: "179791501403",
     appId: "1:179791501403:web:61e40d3fd6be8455c2c77e"
-  }
+  },
+  /* 6-digit email code service (Apps Script web app; only emails the signed-in person's own address) */
+  emailCodeUrl: "https://script.google.com/macros/s/AKfycbzDk6zgDCByZwAMoPCqI-m4bxyUg4mmgslzMKg5m13NNMWMxgWHLh_ETCZIo0awkXVN/exec"
 };
 /* local preview: open index.html?sample=1 to use made-up data without signing in */
 if (new URLSearchParams(location.search).has("sample")) window.OOS_CONFIG.mode = "sample";

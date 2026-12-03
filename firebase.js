@@ -79,6 +79,7 @@
           const d = snap.data();
           if (d.status === "approved") return enter(d);
           showSignIn();
+          if (!d.emailVerified && CFG.emailCodeUrl) { await codeGate(u); snap = await ref.get(); }
           gate("Waiting for approval", `You are signed in as ${u.email}. An Administrator needs to approve your account. This page opens by itself once you are approved.`);
           const stop = ref.onSnapshot(s => {                  // live: opens the dashboard as soon as an admin approves
             const x = s.data();
@@ -87,6 +88,30 @@
           }, () => {});
         } catch (x) { console.error(x); showSignIn(); gate("Something went wrong", (x && x.message) || String(x)); }
       });
+    });
+  }
+
+  /* 6-digit email code (sent from the owner's mailbox by an Apps Script web app); resolves once verified */
+  function codeGate(u) {
+    return new Promise(done => {
+      const api = async body => {
+        const r = await fetch(CFG.emailCodeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...body, idToken: await u.getIdToken() }) });
+        return r.json();
+      };
+      const box = document.createElement("div"); box.style.display = "grid"; box.style.gap = "10px";
+      box.innerHTML = `<input type="text" id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"
+          style="font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px">
+        <button class="btn dark" id="codeOk">Verify</button><button class="linkbtn" id="codeAgain" type="button">Send a new code</button>
+        <div class="err" id="codeMsg"></div>`;
+      gate("Check your email", `We sent a 6-digit code to ${u.email}. It comes from "Out Stock Check". If it isn't in your inbox within a minute, check Junk and mark it "Not junk".`, box);
+      const say = t => { $("#codeMsg").textContent = t || ""; };
+      const send = async () => { say("Sending…"); try { const r = await api({ action: "send" }); say(r.ok ? "Code sent." : r.error); } catch (e) { say("Could not send. Please try again."); } };
+      $("#codeAgain").onclick = send;
+      $("#codeOk").onclick = async () => { const c = $("#codeIn").value.replace(/\D/g, ""); if (c.length !== 6) return say("Please type the 6 digits.");
+        say("Checking…"); try { const r = await api({ action: "verify", code: c }); if (r.ok) { say(""); done(); } else say(r.error); } catch (e) { say("Could not check. Please try again."); } };
+      $("#codeIn").onkeydown = e => { if (e.key === "Enter") $("#codeOk").click(); };
+      send();
     });
   }
 
@@ -105,7 +130,7 @@
     const s = await db.doc("config/app").get();
     const us = await db.collection("users").get();
     const users = []; us.forEach(x => { const d = x.data(); users.push({ uid: x.id, name: d.name, email: d.email,
-      status: d.status === "approved" ? "Approved" : "Pending", admin: !!d.admin, owner: !!d.owner }); });
+      status: d.status === "approved" ? "Approved" : "Pending", admin: !!d.admin, owner: !!d.owner, verified: !!d.emailVerified || !!d.owner }); });
     users.sort((a, b) => (a.status === "Pending" ? 0 : 1) - (b.status === "Pending" ? 0 : 1) || String(a.name).localeCompare(b.name));
     return { signup: !(s.exists && s.data().allowSelfSignup === false), users,
       save: async ch => {

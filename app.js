@@ -169,9 +169,9 @@
   /* No roles for now (user, 3 Dec): people are Approved or Pending; administrators manage them. */
   const SAMPLE_ADMIN = {   /* preview only; live values come from Firestore */
     signup: true,
-    users: [{ uid: "a", name: "Person A", email: "a***@example.com", admin: true, status: "Approved" },
-            { uid: "b", name: "Person B", email: "b***@example.com", admin: false, status: "Approved" },
-            { uid: "c", name: "Person C", email: "c***@example.com", admin: false, status: "Pending" }],
+    users: [{ uid: "a", name: "Person A", email: "a***@example.com", admin: true, status: "Approved", verified: true },
+            { uid: "b", name: "Person B", email: "b***@example.com", admin: false, status: "Approved", verified: true },
+            { uid: "c", name: "Person C", email: "c***@example.com", admin: false, status: "Pending", verified: false }],
     save: async () => {} };
   const COLORS = ["peach", "butter", "lilac", "mint", "sky", "rose", "slate"];
   function applyColor() { const u = window.OOS_USER || {}, c = u.color || "lilac";
@@ -199,8 +199,8 @@
     $("#tgSignup").onclick = async e => { A.signup = !A.signup; e.currentTarget.setAttribute("aria-pressed", A.signup); await A.save({ signup: A.signup }); };
     const me = (window.OOS_USER || {}).uid;
     $("#setUsers").innerHTML = A.users.map((p, i) => `<div class="row"><div class="av c-${p.status === "Pending" ? "butter" : "mint"}">${esc((p.name || p.email || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase())}</div>
-      <div><div class="t">${esc(p.name || "(no name)")}${tag(p.status === "Pending" ? "butter" : "mint", p.status)}${p.admin ? tag("lilac", "Admin") : ""}</div><div class="s">${esc(p.email)}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${p.status === "Pending" ? `<button class="btn dark" data-ap="${i}">Approve</button>` : ""}
+      <div><div class="t">${esc(p.name || "(no name)")}${tag(p.status === "Pending" ? "butter" : "mint", p.status)}${p.admin ? tag("lilac", "Admin") : ""}${p.verified ? tag("mint", "Email verified ✓") : tag("peach", "Email not verified")}</div><div class="s">${esc(p.email)}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${p.status === "Pending" && (p.verified || (window.OOS_USER || {}).owner || CFG.mode === "sample") ? `<button class="btn dark" data-ap="${i}">${p.verified ? "Approve" : "Approve anyway"}</button>` : ""}
         ${p.uid !== me && !p.owner && !(p.admin && !(window.OOS_USER || {}).owner) ? `<button class="btn" data-rm="${i}">Remove</button>` : ""}</div></div>`).join("") +
       (CFG.mode === "sample" ? '<div class="muted" style="font-size:13px;margin-top:8px">Preview: changes here are not saved.</div>' : "");
     $$("#setUsers [data-ap]").forEach(b => b.onclick = async () => { const p = A.users[+b.dataset.ap]; p.status = "Approved"; await A.save({ approve: p.uid }); renderSettings(); });
