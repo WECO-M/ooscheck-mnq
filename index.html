@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out Stock Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffe3d6'/%3E%3Cpath d='M8 13l8-5 8 5v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z' fill='none' stroke='%23b9552a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 18.5h7' stroke='%23b9552a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="refbar"></div>
+<div id="loading"><div><div class="hop"><i></i><i></i><i></i><i></i></div><div class="loadtxt">Checking stock…</div></div></div>
+
+<!-- Sign in: illustration left, form right -->
+<section id="signin" class="hidden">
+  <div class="art">
+    <div class="org">IORA GROUP</div>
+    <svg viewBox="0 0 480 340" role="img" aria-label="Parcels being checked">
+      <ellipse cx="240" cy="300" rx="190" ry="18" fill="var(--line)"/>
+      <!-- clipboard -->
+      <g class="float2"><rect x="250" y="70" width="150" height="196" rx="18" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/>
+        <rect x="295" y="58" width="60" height="24" rx="10" fill="var(--lilac)"/>
+        <g stroke-linecap="round" stroke-width="8"><path d="M278 120h20" stroke="var(--mint-ink)"/><path d="M310 120h62" stroke="var(--line)"/>
+          <path d="M278 160h20" stroke="var(--butter-ink)"/><path d="M310 160h50" stroke="var(--line)"/>
+          <path d="M278 200h20" stroke="var(--peach-ink)"/><path d="M310 200h58" stroke="var(--line)"/>
+          <path d="M278 240h20" stroke="var(--lilac-ink)"/><path d="M310 240h40" stroke="var(--line)"/></g></g>
+      <!-- parcels -->
+      <g class="float1"><rect x="60" y="176" width="110" height="96" rx="14" fill="var(--peach)"/><path d="M60 206h110" stroke="var(--peach-ink)" stroke-width="3" opacity=".45"/>
+        <rect x="100" y="176" width="30" height="30" fill="var(--peach-ink)" opacity=".25"/></g>
+      <g class="float3"><rect x="96" y="104" width="84" height="72" rx="12" fill="var(--butter)"/><rect x="126" y="104" width="24" height="24" fill="var(--butter-ink)" opacity=".25"/></g>
+      <g class="float2"><rect x="180" y="214" width="64" height="58" rx="11" fill="var(--mint)"/><rect x="202" y="214" width="20" height="20" fill="var(--mint-ink)" opacity=".25"/></g>
+      <!-- magnifier -->
+      <g class="float1"><circle cx="214" cy="140" r="34" fill="var(--sky)" opacity=".75" stroke="var(--sky-ink)" stroke-width="6"/>
+        <path d="M238 166l30 32" stroke="var(--sky-ink)" stroke-width="10" stroke-linecap="round"/></g>
+      <circle cx="420" cy="290" r="8" fill="var(--lilac)"/><circle cx="52" cy="120" r="6" fill="var(--mint)"/><circle cx="440" cy="60" r="10" fill="var(--butter)"/>
+    </svg>
+    <div class="cap muted" style="text-align:center;font-weight:700">Out Stock Check</div>
+  </div>
+  <div class="formside">
+    <form id="signinForm" autocomplete="on">
+      <h1 id="signinTitle">Welcome back</h1>
+      <label class="f hidden" id="nameRow">Your name<input type="text" id="fullName" autocomplete="name" maxlength="60"></label>
+      <label class="f">Email<input type="email" id="email" required autocomplete="username"></label>
+      <label class="f">Password<input type="password" id="password" required autocomplete="current-password" minlength="6"></label>
+      <div class="err" id="signinErr"></div>
+      <button class="btn dark" type="submit" id="signinSubmit">Sign in</button>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <button class="linkbtn" type="button" id="switchMode">Create an account</button>
+        <button class="linkbtn" type="button" id="forgotPw">Forgot password?</button></div>
+    </form>
+    <div id="waiting" class="hidden" style="max-width:340px;display:grid;gap:14px">
+      <h1 style="margin:0" id="waitTitle">Almost there</h1><p id="waitText" style="margin:0;color:var(--ink2)"></p>
+      <div id="waitExtra"></div>
+      <button class="btn" id="waitSignOut">Sign out</button></div>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <div id="band"></div>
+  <header>
+    <div class="logo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--peach-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l8-5 8 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg></i>Out Stock Check</div>
+    <div class="brand"><select id="scope" aria-label="Brand and country"></select></div>
+    <button class="iconbtn" id="refreshBtn" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+    <div class="chip"><button id="chipBtn" aria-haspopup="true">?</button>
+      <div class="menu" id="chipMenu"><div class="who" id="who"></div>
+        <button data-act="profile">My profile</button>
+        <button data-act="settings" id="menuSettings">Settings</button>
+        <button data-act="theme">Dark mode: <span id="themeName">Off</span></button>
+        <button data-act="signout">Sign out</button></div></div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="parcels">Today</button>
+    <button role="tab" data-tab="risks">At-risk items</button>
+    <button role="tab" data-tab="moves">Movements</button>
+    <button role="tab" data-tab="guide">How it works</button>
+  </nav>
+  <main>
+    <div class="dataline" id="dataline"></div>
+    <div id="notices"></div>
+
+    <section data-view="parcels">
+      <div class="tiles" id="pTiles"></div>
+      <h2 style="margin-top:24px">Parcels to sort out <span class="sub" id="pSub"></span></h2>
+      <div class="list" id="pList"></div>
+      <h2 style="margin-top:24px">What to do</h2>
+      <div class="todo" id="todo"></div>
+    </section>
+
+    <section data-view="risks" class="hidden">
+      <div class="tiles" id="rTiles"></div>
+      <h2 style="margin-top:24px">Items to watch <span class="sub" id="rSub"></span></h2>
+      <div class="filters"><input type="search" id="rSearch" placeholder="Search SKU or product"><div class="chips" id="rChips"></div></div>
+      <div class="list" id="rList"></div>
+      <div class="more-row"><button class="btn" id="rMore">Show more</button></div>
+    </section>
+
+    <section data-view="moves" class="hidden">
+      <h2>What moved in SWIMS <span class="sub" id="mSub"></span></h2>
+      <div class="filters"><input type="search" id="mSearch" placeholder="Search SKU, EPC or document"><div class="chips" id="mChips"></div></div>
+      <div class="list" id="mList"></div>
+      <div class="more-row"><button class="btn" id="mMore">Show more</button></div>
+    </section>
+
+    <section data-view="guide" class="hidden">
+      <h2>How it works</h2>
+      <div class="guide" id="guide"></div>
+    </section>
+
+    <section data-view="profile" class="hidden">
+      <div class="pagehead"><button class="btn" data-back>← Back</button><h2>My profile</h2></div>
+      <div class="panel" id="profileBody"></div>
+    </section>
+
+    <section data-view="settings" class="hidden">
+      <div class="pagehead"><button class="btn" data-back>← Back</button><h2>Settings <span class="sub">Administrators only</span></h2></div>
+      <div class="panel"><div class="lbl">Sign-up</div><div id="setSignup"></div></div>
+      <div class="panel"><div class="lbl">People</div><div class="list" id="setUsers"></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="scrim"></div>
+<aside id="sheet" aria-hidden="true"><div class="sh"><h3 id="sTitle"></h3><button class="btn" id="sClose">Close</button></div><div class="sb" id="sBody"></div></aside>
+<button id="totop">Top</button>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
