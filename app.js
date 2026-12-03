@@ -27,7 +27,9 @@
   const SEV = { HIGH: { c: "peach", l: "Likely oversell" }, MEDIUM: { c: "butter", l: "At risk" }, LOW: { c: "sky", l: "Keep an eye" } };
   const FLAG = { OPEN_ECOM_NO_STOCK: "Online order, no stock", RESERVED_NO_ECOM_PICKING: "Stuck as Reserved", STORE_SOLD_LAST_PIECE: "Store sold the last piece",
     DROPPED_TO_ZERO: "Dropped to 0", IN_WAREHOUSE_NOT_CHECKED_IN: "Not checked in yet", STORE_ONLY_STOCK: "Only at the store",
-    LAST_PIECE: "Last piece", IN_TRANSIT: "On the way" };
+    LAST_PIECE: "Last piece", IN_TRANSIT: "On the way",
+    SHOPIFY_OVER_SWIMS: "Shopify sells more than SWIMS has", SHOPIFY_NEGATIVE: "Negative in Shopify", SHOPIFY_UNDER_SWIMS: "Shopify shows less than SWIMS",
+    SHOPIFY_COUNTS_GOODS_RECEIVED: "Shopify counts Goods Received" };
   const size = sku => { const p = String(sku).split("-"); return p.length > 2 ? p[p.length - 1] || "–" : "–"; };
   const tag = (c, t) => `<span class="tag c-${c}">${esc(t)}</span>`;
 
@@ -108,6 +110,7 @@
       <div><div class="lbl">What to do</div><div class="why2">${esc(r.action)}</div></div>
       <div class="facts"><div class="fact"><b>${esc(r.wh_sellable)}</b><span>Check In at warehouse</span></div><div class="fact"><b>${esc(r.awa_sellable)}</b><span>Check In at AWA</span></div>
         <div class="fact"><b>${esc(r.reserved_no_ecom)}</b><span>Reserved, no ECOM picking</span></div><div class="fact"><b>${esc(r.awa_pos_sold)}</b><span>Sold at AWA till</span></div></div>
+      ${r.shopify_order ? `<div><div class="lbl">Shopify</div><div class="why2">Order: ${esc(r.shopify_order)}\n${esc((r.shopify_stock || "").split("; ").join("\n"))}</div></div>` : ""}
       <div><div class="lbl">Details</div><div class="why2">${esc((r.root_cause || "").split(" | ").join("\n\n"))}</div></div>
       <div><div class="lbl">Recent SWIMS movements</div><div class="why2 mono">${mv.length ? mv.map(esc).join("\n") : "None in the last 6 days"}</div></div>
       <div class="muted" style="font-size:14px">Ordered ${esc(r.order_date)} · warehouse: ${esc(r.remark_wh)}${r.remark_ecm ? " · ECM: " + esc(r.remark_ecm) : ""}</div>`;
@@ -134,6 +137,7 @@
     $("#rList").innerHTML = rows.length ? rows.slice(0, S.rLimit).map(r => { const s = SEV[r.severity] || SEV.LOW;
       return `<div class="row" style="cursor:default"><div class="av c-${s.c}">${esc(size(r.sku_code))}</div>
         <div><div class="t">${esc(r.item_name || r.sku_code)}${tag(s.c, FLAG[r.flag] || r.flag)}</div><div class="why">${esc(r.reason)}</div>
+        ${r.shopify ? `<div class="s">Shopify ${esc(r.shopify)}</div>` : ""}
         <div class="s"><span class="mono">${esc(r.sku_code)}</span> · warehouse ${esc(r.wh_sellable)} · AWA ${esc(r.awa_sellable)}</div></div><span></span></div>`; }).join("") : '<div class="empty">Nothing matches.</div>';
     $("#rMore").classList.toggle("hidden", rows.length <= S.rLimit);
   }
