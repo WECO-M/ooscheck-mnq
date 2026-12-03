@@ -71,11 +71,20 @@
             }
             snap = await ref.get();
           }
+          const enter = d => {
+            window.OOS_USER = { uid: u.uid, email: u.email, name: d.name || u.email, initials: initials(d.name, u.email),
+              role: d.admin ? "Administrator" : "Approved", owner: !!d.owner, color: d.color || "lilac", brands: ["MONOLOQ · Singapore"] };
+            $("#signin").classList.add("hidden"); $("#loading").classList.remove("hidden", "fade"); resolve();
+          };
           const d = snap.data();
-          if (d.status !== "approved") { showSignIn(); return gate("Waiting for approval", `You are signed in as ${u.email}. An Administrator needs to approve your account before you can see Out Stock Check.`); }
-          window.OOS_USER = { uid: u.uid, email: u.email, name: d.name || u.email, initials: initials(d.name, u.email),
-            role: d.admin ? "Administrator" : "Approved", owner: !!d.owner, color: d.color || "lilac", brands: ["MONOLOQ · Singapore"] };
-          $("#signin").classList.add("hidden"); resolve();
+          if (d.status === "approved") return enter(d);
+          showSignIn();
+          gate("Waiting for approval", `You are signed in as ${u.email}. An Administrator needs to approve your account. This page opens by itself once you are approved.`);
+          const stop = ref.onSnapshot(s => {                  // live: opens the dashboard as soon as an admin approves
+            const x = s.data();
+            if (x && x.status === "approved") { stop(); enter(x); }
+            if (!s.exists) { stop(); gate("Account removed", "An Administrator removed this account."); }
+          }, () => {});
         } catch (x) { console.error(x); showSignIn(); gate("Something went wrong", (x && x.message) || String(x)); }
       });
     });
