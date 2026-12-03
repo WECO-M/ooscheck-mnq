@@ -1,8 +1,9 @@
 /* Out Stock Check — IORA Group. Style "B: pastel tiles" chosen by the user 3 Dec 2026. Light by default. */
 :root {
   --bg: #ffffff; --soft: #f6f7f9; --ink: #26303b; --ink2: #55606c; --muted: #8b95a1; --line: #edf0f3;
-  --peach: #ffe3d6; --peach-ink: #b9552a; --butter: #fff1c9; --butter-ink: #8a6400;
-  --mint: #dbf3e6; --mint-ink: #2c7a4f; --lilac: #ebe5fb; --lilac-ink: #5d4a9a; --sky: #dcecfb; --sky-ink: #2f6aa3;
+  /* softened 3 Dec (user: "too bright") — muted, greyer pastels */
+  --peach: #f5e9e3; --peach-ink: #9a5537; --butter: #f4efe0; --butter-ink: #7a6125;
+  --mint: #e6efe9; --mint-ink: #3d6b51; --lilac: #ecebf3; --lilac-ink: #5a5280; --sky: #e6edf3; --sky-ink: #3d6285;
   --dark: #26303b; --on-dark: #ffffff;
   --font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Consolas, monospace;
   color-scheme: light;
@@ -135,12 +136,12 @@ h2 .sub { font-size: 14px; font-weight: 600; color: var(--muted); }
 .why2 { background: var(--soft); border-radius: 16px; padding: 12px 14px; color: var(--ink2); white-space: pre-wrap; font-size: 15px; }
 .lbl { font-weight: 800; font-size: 14px; margin-bottom: 6px; }
 /* personal header colour (owner-only gold is enforced by Firestore rules) */
-:root { --rose: #fde2ea; --rose-ink: #b23a62; --slate: #e3e8ee; --slate-ink: #3e4c5c; --gold: #f6d77a; --gold-ink: #7a5400; }
+:root { --rose: #f3e6ea; --rose-ink: #8f4a62; --slate: #e6e9ed; --slate-ink: #48535f; --gold: #e9d7a6; --gold-ink: #7a5d1c; }
 :root[data-theme="dark"] { --rose: #45202d; --rose-ink: #ffadc6; --slate: #28313b; --slate-ink: #c5d1de; --gold: #4a3a0c; --gold-ink: #ffd76a; }
 .c-rose { background: var(--rose); color: var(--rose-ink); } .c-slate { background: var(--slate); color: var(--slate-ink); } .c-gold { background: var(--gold); color: var(--gold-ink); }
 #band { height: 6px; background: var(--lilac); }
-#band.owner { height: 6px; background: repeating-linear-gradient(90deg, var(--gold) 0 28px, var(--gold-ink) 28px 32px); }
-.chip > button.owner { box-shadow: 0 0 0 3px var(--gold-ink); }
+#band.owner { height: 6px; background: var(--gold); border-bottom: 1px solid var(--gold-ink); }
+.chip > button.owner { box-shadow: 0 0 0 2px var(--gold-ink); }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .sw { width: 42px; height: 42px; border-radius: 14px; border: 0; cursor: pointer; display: grid; place-items: center; font-weight: 800; }
 .sw[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); }
